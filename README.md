@@ -106,13 +106,19 @@ El panel envía un `POST` JSON con `Content-Type: text/plain;charset=utf-8` y `m
 
 **Crear / actualizar:**
 ```json
-{ "action": "upsert", "data": { "...": "registro completo de clientes" } }
+{ "action": "upsert", "data": { "...": "registro completo de clientes" }, "token": "opcional" }
 ```
 
 **Eliminar:**
 ```json
-{ "action": "delete", "id": "CZ-001" }
+{ "action": "delete", "id": "CZ-001", "token": "opcional" }
 ```
+
+### Token de escritura (opcional)
+
+- En el panel (modal **Fuente**) puedes guardar un **Token de escritura**. Se guarda solo en ese navegador (`localStorage`) y se envía como `token` en el JSON del POST.
+- En Apps Script, define la propiedad de script `CZ_WRITE_TOKEN` (Proyecto → Configuración ⚙ → Propiedades de secuencia de comandos) con el mismo valor.
+- Si `CZ_WRITE_TOKEN` está configurada, `doPost` rechaza requests sin token o con token inválido. Si no está configurada, acepta escrituras sin token (modo compatible).
 
 Ejemplo mínimo de `Code.gs`:
 

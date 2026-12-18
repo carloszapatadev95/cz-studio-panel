@@ -319,6 +319,11 @@
           <input id="configAppsScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2.5 bg-grafito/70 border border-slate-700/60 rounded-lg text-sm text-tinta placeholder:text-slate-500 focus:outline-none focus:border-ambar/70 focus:ring-1 focus:ring-ambar/40" />
           <p class="text-[11px] text-slate-500 mt-1.5">Si lo configuras, al guardar un cliente se enviará un <code class="text-ambar/90">POST</code> JSON a este endpoint (Google Apps Script).</p>
         </div>
+        <div>
+          <label for="configWriteToken" class="block text-xs font-semibold text-muted mb-1.5">Token de escritura (opcional, para validar doPost)</label>
+          <input id="configWriteToken" type="password" autocomplete="off" placeholder="Pega aquí tu CZ_WRITE_TOKEN" class="w-full px-3 py-2.5 bg-grafito/70 border border-slate-700/60 rounded-lg text-sm text-tinta placeholder:text-slate-500 focus:outline-none focus:border-ambar/70 focus:ring-1 focus:ring-ambar/40" />
+          <p class="text-[11px] text-slate-500 mt-1.5">Se guarda solo en este navegador y se envía en el JSON del POST.</p>
+        </div>
         <div class="flex flex-wrap gap-2 pt-1">
           <button onclick="saveSourceConfig()" class="btn-press px-4 py-2.5 rounded-lg bg-ambar hover:bg-ambar2 text-grafito font-semibold text-sm transition">Guardar y cargar</button>
           <button onclick="clearSourceConfig()" class="btn-press px-4 py-2.5 rounded-lg bg-grafito border border-slate-700/60 hover:border-rose-400/50 text-sm text-muted hover:text-rose-300 transition">Usar datos demo</button>
@@ -795,7 +800,8 @@
       sheetUrl: 'czstudio_sheet_csv_url',
       appsScriptUrl: 'czstudio_apps_script_url',
       localClients: 'czstudio_clientes_cache',
-      forceDemo: 'czstudio_force_demo'
+      forceDemo: 'czstudio_force_demo',
+      writeToken: 'czstudio_write_token'
     };
 
     // ---------- UTILIDADES ----------
@@ -1059,15 +1065,19 @@
 
       return {
         sheetUrl: savedSheetUrl !== null ? savedSheetUrl : (forceDemo ? '' : DEFAULT_SHEET_CSV_URL),
-        appsScriptUrl: savedScriptUrl !== null ? savedScriptUrl : DEFAULT_APPS_SCRIPT_URL
+        appsScriptUrl: savedScriptUrl !== null ? savedScriptUrl : DEFAULT_APPS_SCRIPT_URL,
+        writeToken: localStorage.getItem(STORAGE_KEYS.writeToken) || ''
       };
     }
 
     function saveSourceConfig() {
       const sheetUrl = $('configSheetUrl').value.trim();
       const appsScriptUrl = $('configAppsScriptUrl').value.trim();
+      const writeToken = $('configWriteToken').value.trim();
       localStorage.setItem(STORAGE_KEYS.sheetUrl, sheetUrl);
       localStorage.setItem(STORAGE_KEYS.appsScriptUrl, appsScriptUrl);
+      if (writeToken) localStorage.setItem(STORAGE_KEYS.writeToken, writeToken);
+      else localStorage.removeItem(STORAGE_KEYS.writeToken);
       // Si el usuario guarda una URL, desactiva el forzado de demo; si la deja vacía, respeta modo demo.
       if (sheetUrl) localStorage.removeItem(STORAGE_KEYS.forceDemo);
       else localStorage.setItem(STORAGE_KEYS.forceDemo, '1');
@@ -1081,8 +1091,10 @@
 
     function clearSourceConfig() {
       localStorage.removeItem(STORAGE_KEYS.sheetUrl);
+      localStorage.removeItem(STORAGE_KEYS.writeToken);
       localStorage.setItem(STORAGE_KEYS.forceDemo, '1');
       $('configSheetUrl').value = '';
+      $('configWriteToken').value = '';
       closeSourceModal();
       loadDemoData();
       showToast('Modo demo activado.');
@@ -1547,6 +1559,7 @@
       const cfg = getConfig();
       $('configSheetUrl').value = cfg.sheetUrl;
       $('configAppsScriptUrl').value = cfg.appsScriptUrl;
+      $('configWriteToken').value = cfg.writeToken || '';
       $('tempCsvUrl').value = '';
       $('csvFileInput').value = '';
       openModal('sourceModal');
@@ -1782,15 +1795,16 @@
     }
 
     async function postToAppsScript(record, action) {
-      const { appsScriptUrl } = getConfig();
+      const { appsScriptUrl, writeToken } = getConfig();
       if (!appsScriptUrl) return;
       try {
         // El doPost de Apps Script espera:
-        //   upsert -> { action: 'upsert', data: record }
-        //   delete -> { action: 'delete', id: record.id }
+        //   upsert -> { action: 'upsert', data: record, token? }
+        //   delete -> { action: 'delete', id: record.id, token? }
         const payload = action === 'delete'
           ? { action: 'delete', id: record.id }
           : { action: 'upsert', data: record };
+        if (writeToken) payload.token = writeToken;
 
         await fetch(appsScriptUrl, {
           method: 'POST',
