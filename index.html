@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CZ Studio — Panel Interno</title>
+  <meta name="description" content="Panel administrativo interno de CZ Studio para control de clientes, planes, pagos y entregas de catálogos digitales." />
+  <meta name="theme-color" content="#161A1D" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Akshar:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            grafito: '#161A1D',
+            pizarra: '#2A3035',
+            pizarra2: '#23282D',
+            ambar: '#F5A623',
+            ambar2: '#FFB84D',
+            tinta: '#F8FAFC',
+            muted: '#9AA4AF',
+          },
+          fontFamily: {
+            display: ['Akshar', 'system-ui', 'sans-serif'],
+            body: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            glow: '0 0 0 1px rgba(245,166,35,0.25), 0 10px 30px rgba(0,0,0,0.35)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    body { background: #161A1D; }
+    /* subtle grid texture */
+    .bg-grid {
+      background-image:
+        linear-gradient(rgba(245,166,35,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245,166,35,0.035) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .scrollbar-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: #1e2327; border-radius: 8px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #4a5561; border-radius: 8px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #F5A623; }
+    .modal-backdrop { background: rgba(10, 12, 14, 0.72); backdrop-filter: blur(4px); }
+    .fade-in { animation: fadeIn .18s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .pill-active { background: #F5A623 !important; color: #161A1D !important; border-color: #F5A623 !important; font-weight: 700; }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) opacity(0.7); cursor: pointer; }
+    .table-wrap { overflow-x: auto; }
+    .kpi-number { letter-spacing: -0.02em; }
+    .btn-press:active { transform: translateY(1px); }
+    .field-input {
+      box-sizing: border-box;
+      min-width: 0;
+      width: 100%;
+      background: rgba(22, 26, 29, 0.7);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      border-radius: 0.5rem;
+      padding: 0.625rem 0.75rem;
+      color: #F8FAFC;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    /* Espacio para el prefijo $ sin que el padding base lo sobrescriba */
+    .field-input-money { padding-left: 1.85rem !important; }
+    .field-input::placeholder { color: #64748b; }
+    .field-input:focus {
+      border-color: #F5A623;
+      box-shadow: 0 0 0 1px rgba(245, 166, 35, 0.55);
+    }
+  </style>
+</head>
+<body class="font-body text-tinta antialiased min-h-screen bg-grid">
+  <!-- Top glow -->
+  <div class="pointer-events-none fixed top-0 left-0 right-0 h-56 bg-gradient-to-b from-ambar/10 to-transparent"></div>
+
+  <div class="relative max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between mb-6">
+      <div class="flex items-start gap-4">
+        <!-- Logo mark -->
+        <div class="shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-ambar flex items-center justify-center shadow-glow">
+          <span class="font-display font-extrabold text-grafito text-2xl sm:text-3xl leading-none tracking-tight">CZ</span>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 class="font-display font-extrabold text-3xl sm:text-4xl leading-none tracking-tight text-tinta">
+              CZ <span class="text-ambar">Studio</span>
+            </h1>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-pizarra border border-slate-700/60 text-[11px] font-semibold tracking-widest uppercase text-muted">
+              Panel Interno
+            </span>
+          </div>
+          <p class="mt-1.5 text-sm text-muted max-w-xl">Control de clientes, planes, pagos y entregas de catálogos digitales.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+        <!-- Connection status -->
+        <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-pizarra/70 border border-slate-700/60 self-start">
+          <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <div class="leading-tight">
+            <p id="statusLabel" class="text-xs font-semibold text-tinta">Datos Demo</p>
+            <p id="statusMeta" class="text-[10px] text-muted">Modo local</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openSourceModal()" class="btn-press inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-pizarra border border-slate-700/60 hover:border-ambar/60 text-sm text-tinta transition" title="Configurar fuente de datos">
+            <svg class="w-4 h-4 text-ambar" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span class="hidden sm:inline">Fuente</span>
+          </button>
+          <button onclick="reloadData()" class="btn-press inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-pizarra border border-slate-700/60 hover:border-ambar/60 text-sm text-tinta transition" title="Recargar datos">
+            <svg id="reloadIcon" class="w-4 h-4 text-ambar" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span class="hidden sm:inline">Recargar</span>
+          </button>
+          <button onclick="exportCSV()" class="btn-press inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-pizarra border border-slate-700/60 hover:border-ambar/60 text-sm text-tinta transition" title="Exportar CSV">
+            <svg class="w-4 h-4 text-ambar" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span class="hidden sm:inline">Exportar CSV</span>
+          </button>
+          <button onclick="openClientModal()" class="btn-press inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ambar hover:bg-ambar2 text-grafito font-semibold text-sm transition shadow-glow">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Nuevo cliente
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== KPIs ==================== -->
+    <section class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-6" id="kpiSection">
+      <!-- KPI 1 -->
+      <div class="bg-pizarra/90 border border-slate-700/60 rounded-xl p-4 sm:p-5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-[11px] sm:text-xs font-semibold tracking-widest uppercase text-muted">Clientes activos</p>
+            <p id="kpiActivos" class="font-display font-extrabold text-3xl sm:text-4xl text-tinta mt-2 kpi-number">0</p>
+            <p id="kpiActivosSub" class="text-[11px] text-muted mt-1">en cartera</p>
+          </div>
+          <div class="w-10 h-10 rounded-lg bg-ambar/10 border border-ambar/20 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-ambar" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+        </div>
+      </div>
+      <!-- KPI 2 -->
+      <div class="bg-pizarra/90 border border-slate-700/60 rounded-xl p-4 sm:p-5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-[11px] sm:text-xs font-semibold tracking-widest uppercase text-muted">Total facturado</p>
+            <p id="kpiFacturado" class="font-display font-extrabold text-3xl sm:text-4xl text-ambar mt-2 kpi-number">$0</p>
+            <p id="kpiFacturadoSub" class="text-[11px] text-muted mt-1">USD acumulado</p>
+          </div>
+          <div class="w-10 h-10 rounded-lg bg-ambar/10 border border-ambar/20 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-ambar" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </div>
+      </div>
+      <!-- KPI 3 -->
+      <div class="bg-pizarra/90 border border-slate-700/60 rounded-xl p-4 sm:p-5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-[11px] sm:text-xs font-semibold tracking-widest uppercase text-muted">Por cobrar</p>
+            <p id="kpiPendiente" class="font-display font-extrabold text-3xl sm:text-4xl text-rose-400 mt-2 kpi-number">$0</p>
+            <p id="kpiPendienteSub" class="text-[11px] text-muted mt-1">saldo pendiente</p>
+          </div>
+          <div class="w-10 h-10 rounded-lg bg-rose-400/10 border border-rose-400/20 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </div>
+      </div>
+      <!-- KPI 4 -->
+      <div class="bg-pizarra/90 border border-slate-700/60 rounded-xl p-4 sm:p-5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-[11px] sm:text-xs font-semibold tracking-widest uppercase text-muted">Distribución por plan</p>
+            <p id="kpiPlanes" class="font-display font-extrabold text-2xl sm:text-3xl text-tinta mt-2 kpi-number tracking-tight">S:0 • N:0 • P:0</p>
+            <p id="kpiPlanesSub" class="text-[11px] text-muted mt-1">Starter · Negocio · Pro</p>
+          </div>
+          <div class="w-10 h-10 rounded-lg bg-ambar/10 border border-ambar/20 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-ambar" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </div>
+        </div>
+      </div>
+    </section>    <!-- ==================== FILTERS ==================== -->
+    <section class="bg-pizarra/70 border border-slate-700/60 rounded-xl p-4 sm:p-5 mb-5">
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
+          <!-- Search -->
+          <div class="relative w-full lg:max-w-md">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+            <input id="searchInput" type="text" placeholder="Buscar por negocio, contacto, ID o rubro..." class="w-full pl-10 pr-4 py-2.5 bg-grafito/70 border border-slate-700/60 rounded-lg text-sm text-tinta placeholder:text-slate-500 focus:outline-none focus:border-ambar/70 focus:ring-1 focus:ring-ambar/40 transition" />
+          </div>
+          <div class="flex items-center gap-2 text-xs text-muted">
+            <span id="resultsCount" class="font-medium text-tinta">0</span> resultados
+            <button onclick="resetFilters()" class="ml-2 px-2.5 py-1 rounded-md border border-slate-700/60 hover:border-ambar/50 hover:text-ambar transition">Limpiar filtros</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <!-- Plan filter -->
+          <div>
+            <p class="text-[10px] font-semibold tracking-widest uppercase text-muted mb-2">Plan</p>
+            <div class="flex flex-wrap gap-2" id="planFilters">
+              <button data-filter="plan" data-value="all" class="filter-pill pill-active px-3 py-1.5 rounded-full border border-slate-700/60 bg-grafito/40 text-xs text-muted transition hover:border-ambar/50">Todos</button>
+              <button data-filter="plan" data-value="starter_25" class="filter-pill px-3 py-1.5 rounded-full border border-slate-700/60 bg-grafito/40 text-xs text-muted transition hover:border-ambar/50">Starter 25</button>
+              <button data-filter="plan" data-value="negocio_50" class="filter-pill px-3 py-1.5 rounded-full border border-slate-700/60 bg-grafito/40 text-xs text-muted transition hover:border-ambar/50">Negocio 50</button>
+              <button data-filter="plan" data-value="pro_100" class="filter-pill px-3 py-1.5 rounded-full border border-slate-700/60 bg-grafito/40 text-xs text-muted transition hover:border-ambar/50">Pro 100</button>
+            </div>
+          </div>
+          <!-- Payment filter -->
+          <div>
+            <p class="text-[10px] font-semibold tracking-widest uppercase text-muted mb-2">Estado de pago</p>
+            <div class="flex flex-wrap gap-2" id="pagoFilters">
+              <button data-filter="pago" data-value="all" class="filter-pill pill-active px-3 py-1.5 rounded-full border border-slate-700/60 bg-grafito/40 text-xs text-muted transition hover:border-ambar/50">Todos</button>
+              <button data-filter="pago" data-value="50% Inicial" class="filter-pill px-3 py-1.5 rounded-full border border-slate-700/60 bg-grafito/40 text-xs text-muted transition hover:border-ambar/50">50% Inicial</button>
+              <button data-filter="pago" data-value="Pagado" class="filter-pill px-3 py-1.5 rounded-full border border-slate-700/60 bg-grafito/40 text-xs text-muted transition hover:border-ambar/50">Pagado</button>
+              <button data-filter="pago" data-value="Pendiente" class="filter-pill px-3 py-1.5 rounded-full border border-slate-700/60 bg-grafito/40 text-xs text-muted transition hover:border-ambar/50">Pendiente</button>
+            </div>
+          </div>
+          <!-- Project filter -->
+          <div>
+            <p class="text-[10px] font-semibold tracking-widest uppercase text-muted mb-2">Estado del proyecto</p>
+            <div class="flex flex-wrap gap-2" id="proyectoFilters">
+              <button data-filter="proyecto" data-value="all" class="filter-pill pill-active px-3 py-1.5 rounded-full border border-slate-700/60 bg-grafito/40 text-xs text-muted transition hover:border-ambar/50">Todos</button>
+              <button data-filter="proyecto" data-value="Por iniciar" class="filter-pill px-3 py-1.5 rounded-full border border-slate-700/60 bg-grafito/40 text-xs text-muted transition hover:border-ambar/50">Por iniciar</button>
+              <button data-filter="proyecto" data-value="En montaje" class="filter-pill px-3 py-1.5 rounded-full border border-slate-700/60 bg-grafito/40 text-xs text-muted transition hover:border-ambar/50">En montaje</button>
+              <button data-filter="proyecto" data-value="Revisión" class="filter-pill px-3 py-1.5 rounded-full border border-slate-700/60 bg-grafito/40 text-xs text-muted transition hover:border-ambar/50">Revisión</button>
+              <button data-filter="proyecto" data-value="Entregado" class="filter-pill px-3 py-1.5 rounded-full border border-slate-700/60 bg-grafito/40 text-xs text-muted transition hover:border-ambar/50">Entregado</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CLIENT LIST ==================== -->
+    <section class="mb-6">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display font-bold text-xl sm:text-2xl text-tinta tracking-tight">Cartera de clientes</h2>
+        <button onclick="openPlanesModal()" class="inline-flex items-center gap-2 text-sm text-ambar hover:text-ambar2 transition font-medium">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          Planes &amp; Modelos
+        </button>
+      </div>
+
+      <!-- Desktop table -->
+      <div class="hidden lg:block bg-pizarra/70 border border-slate-700/60 rounded-xl overflow-hidden">
+        <div class="table-wrap scrollbar-thin">
+          <table class="w-full min-w-[1180px] text-sm">
+            <thead class="bg-[#1E2327] border-b border-slate-700/60">
+              <tr class="text-left text-[11px] tracking-widest uppercase text-muted">
+                <th class="px-4 py-3 font-semibold">Cliente / Negocio</th>
+                <th class="px-4 py-3 font-semibold">Plan</th>
+                <th class="px-4 py-3 font-semibold">Productos</th>
+                <th class="px-4 py-3 font-semibold">Extras</th>
+                <th class="px-4 py-3 font-semibold">Pago</th>
+                <th class="px-4 py-3 font-semibold">Proyecto</th>
+                <th class="px-4 py-3 font-semibold">Entrega</th>
+                <th class="px-4 py-3 font-semibold text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="clientsTableBody" class="divide-y divide-slate-700/40">
+              <!-- rows injected by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div id="emptyTable" class="hidden px-6 py-14 text-center">
+          <p class="font-display text-2xl text-muted">No hay clientes para mostrar</p>
+          <p class="text-sm text-slate-500 mt-1">Ajusta los filtros o crea un nuevo registro.</p>
+        </div>
+      </div>
+
+      <!-- Mobile cards -->
+      <div id="clientsCards" class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:hidden">
+        <!-- cards injected by JS -->
+      </div>
+      <div id="emptyCards" class="hidden lg:hidden bg-pizarra/50 border border-dashed border-slate-700/60 rounded-xl px-6 py-14 text-center">
+        <p class="font-display text-2xl text-muted">No hay clientes para mostrar</p>
+        <p class="text-sm text-slate-500 mt-1">Ajusta los filtros o crea un nuevo registro.</p>
+      </div>
+    </section>
+
+    <!-- ==================== FOOTER NOTE ==================== -->
+    <footer class="mt-8 pt-5 border-t border-slate-700/40 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between text-[11px] text-muted">
+      <p><span class="text-ambar font-semibold">CZ Studio</span> · Panel interno de gestión. Datos almacenados localmente en este navegador.</p>
+      <p id="lastUpdated">Última actualización: —</p>
+    </footer>
+  </div>
+
+  <!-- ==================== MODAL: FUENTE / CONFIG ==================== -->
+  <div id="sourceModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-pizarra border border-slate-700/60 rounded-2xl w-full max-w-2xl shadow-2xl fade-in max-h-[92vh] overflow-y-auto scrollbar-thin">
+      <div class="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 border-b border-slate-700/60">
+        <div>
+          <p class="text-[10px] font-semibold tracking-widest uppercase text-ambar mb-1">Configuración</p>
+          <h3 class="font-display font-bold text-2xl text-tinta">Fuente de datos</h3>
+          <p class="text-sm text-muted mt-1">Conecta tu Google Sheet publicado como CSV o importa un respaldo local.</p>
+        </div>
+        <button onclick="closeSourceModal()" class="p-2 rounded-lg hover:bg-grafito text-muted hover:text-tinta transition" aria-label="Cerrar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="px-5 sm:px-6 py-5 space-y-5">
+        <div>
+          <label class="block text-xs font-semibold text-muted mb-1.5">SHEET_CSV_URL (Google Sheets publicado como CSV)</label>
+          <input id="configSheetUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="w-full px-3 py-2.5 bg-grafito/70 border border-slate-700/60 rounded-lg text-sm text-tinta placeholder:text-slate-500 focus:outline-none focus:border-ambar/70 focus:ring-1 focus:ring-ambar/40" />
+          <p class="text-[11px] text-slate-500 mt-1.5">En Google Sheets: Archivo → Compartir → Publicar en la web → formato CSV. Pega aquí el enlace.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-muted mb-1.5">APPS_SCRIPT_URL (opcional, para guardar cambios en la nube)</label>
+          <input id="configAppsScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2.5 bg-grafito/70 border border-slate-700/60 rounded-lg text-sm text-tinta placeholder:text-slate-500 focus:outline-none focus:border-ambar/70 focus:ring-1 focus:ring-ambar/40" />
+          <p class="text-[11px] text-slate-500 mt-1.5">Si lo configuras, al guardar un cliente se enviará un <code class="text-ambar/90">POST</code> JSON a este endpoint (Google Apps Script).</p>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button onclick="saveSourceConfig()" class="btn-press px-4 py-2.5 rounded-lg bg-ambar hover:bg-ambar2 text-grafito font-semibold text-sm transition">Guardar y cargar</button>
+          <button onclick="clearSourceConfig()" class="btn-press px-4 py-2.5 rounded-lg bg-grafito border border-slate-700/60 hover:border-rose-400/50 text-sm text-muted hover:text-rose-300 transition">Usar datos demo</button>
+        </div>
+
+        <div class="border-t border-slate-700/60 pt-5">
+          <p class="text-xs font-semibold text-tinta mb-3">Importar CSV local / pegar URL temporal</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-grafito/40 border border-slate-700/50 rounded-lg p-4">
+              <p class="text-sm font-medium text-tinta mb-1">Subir archivo CSV</p>
+              <p class="text-[11px] text-muted mb-3">Carga un respaldo .csv desde tu equipo.</p>
+              <input id="csvFileInput" type="file" accept=".csv,text/csv" class="block w-full text-xs text-muted file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:bg-ambar file:text-grafito file:font-semibold file:cursor-pointer hover:file:bg-ambar2" />
+            </div>
+            <div class="bg-grafito/40 border border-slate-700/50 rounded-lg p-4">
+              <p class="text-sm font-medium text-tinta mb-1">Cargar desde URL puntual</p>
+              <p class="text-[11px] text-muted mb-3">Importa una vez sin guardar como fuente permanente.</p>
+              <div class="flex gap-2">
+                <input id="tempCsvUrl" type="url" placeholder="https://...csv" class="flex-1 min-w-0 px-3 py-2 bg-grafito/70 border border-slate-700/60 rounded-lg text-xs text-tinta placeholder:text-slate-500 focus:outline-none focus:border-ambar/70" />
+                <button onclick="importFromTempUrl()" class="px-3 py-2 rounded-lg bg-pizarra border border-slate-700/60 hover:border-ambar/60 text-xs font-medium transition">Cargar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CLIENTE (NUEVO / EDITAR) ==================== -->
+  <div id="clientModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-pizarra border border-slate-700/60 rounded-2xl w-full max-w-4xl shadow-2xl fade-in max-h-[94vh] overflow-y-auto scrollbar-thin">
+      <div class="flex items-start justify-between gap-4 px-5 sm:px-6 py-5 border-b border-slate-700/60 sticky top-0 bg-pizarra/95 backdrop-blur z-10">
+        <div>
+          <p class="text-[10px] font-semibold tracking-widest uppercase text-ambar mb-1">Gestión de cliente</p>
+          <h3 id="clientModalTitle" class="font-display font-bold text-2xl text-tinta">Nuevo cliente</h3>
+          <p class="text-sm text-muted mt-1">Registra el negocio, plan, extras y estado de pago. El total se recalcula automáticamente.</p>
+        </div>
+        <button onclick="closeClientModal()" class="p-2 rounded-lg hover:bg-grafito text-muted hover:text-tinta transition" aria-label="Cerrar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="clientForm" class="px-5 sm:px-6 py-6 space-y-6" onsubmit="saveClient(event)">
+        <input type="hidden" id="f_original_id" />
+
+        <!-- Sección: Identidad -->
+        <div>
+          <p class="text-xs font-semibold tracking-widest uppercase text-muted mb-4 flex items-center gap-2"><span class="w-5 h-5 rounded bg-ambar/15 text-ambar inline-flex items-center justify-center text-[10px] font-bold">1</span> Identidad del negocio</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
+            <div class="min-w-0 flex flex-col lg:col-span-3">
+              <label for="f_id" class="block text-xs text-muted mb-1.5">ID cliente *</label>
+              <input id="f_id" required placeholder="CZ-006" class="field-input" />
+            </div>
+            <div class="min-w-0 flex flex-col lg:col-span-6">
+              <label for="f_negocio" class="block text-xs text-muted mb-1.5">Nombre del negocio *</label>
+              <input id="f_negocio" required placeholder="Ej. Bodega La Esquina" class="field-input" />
+            </div>
+            <div class="min-w-0 flex flex-col lg:col-span-3">
+              <label for="f_rubro" class="block text-xs text-muted mb-1.5">Rubro</label>
+              <input id="f_rubro" list="rubroList" placeholder="Ej. Bodega" class="field-input" />
+              <datalist id="rubroList">
+                <option value="Bodega"></option>
+                <option value="Repuestos"></option>
+                <option value="Minimarket"></option>
+                <option value="Licorería"></option>
+                <option value="Taller"></option>
+                <option value="Tienda"></option>
+                <option value="Ferretería"></option>
+                <option value="Farmacia"></option>
+                <option value="Restaurante"></option>
+              </datalist>
+            </div>
+            <div class="min-w-0 flex flex-col lg:col-span-4">
+              <label for="f_cliente_contacto" class="block text-xs text-muted mb-1.5">Contacto (quien compra)</label>
+              <input id="f_cliente_contacto" placeholder="Nombre y apellido" class="field-input" />
+            </div>
+            <div class="min-w-0 flex flex-col lg:col-span-4">
+              <label for="f_whatsapp" class="block text-xs text-muted mb-1.5">WhatsApp (solo dígitos)</label>
+              <input id="f_whatsapp" placeholder="584121234567" inputmode="numeric" class="field-input" />
+              <p class="text-[10px] text-slate-500 mt-1">Formato internacional, sin + ni espacios.</p>
+            </div>
+            <div class="min-w-0 flex flex-col lg:col-span-4">
+              <label for="f_notas" class="block text-xs text-muted mb-1.5">Notas internas</label>
+              <input id="f_notas" placeholder="Ej. Sin inventario automático, faltan 5 fotos" class="field-input" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Sección: Plan y extras -->
+        <div class="border-t border-slate-700/50 pt-6">
+          <p class="text-xs font-semibold tracking-widest uppercase text-muted mb-4 flex items-center gap-2"><span class="w-5 h-5 rounded bg-ambar/15 text-ambar inline-flex items-center justify-center text-[10px] font-bold">2</span> Plan, productos y extras</p>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 space-y-4 min-w-0">
+              <div class="min-w-0 flex flex-col">
+                <label for="f_id_plan" class="block text-xs text-muted mb-1.5">Plan contratado *</label>
+                <select id="f_id_plan" class="field-input" onchange="recalcTotals()">
+                  <option value="starter_25">Starter (25 prod) — $50</option>
+                  <option value="negocio_50">Negocio (50 prod) — $85</option>
+                  <option value="pro_100">Catálogo Pro (100 prod) — $130</option>
+                </select>
+              </div>
+              <div class="min-w-0 flex flex-col">
+                <label for="f_cant_productos" class="block text-xs text-muted mb-1.5">Cantidad de productos cargados</label>
+                <input id="f_cant_productos" type="number" min="0" value="0" class="field-input" oninput="syncPlanLimitHint()" />
+                <p id="planLimitHint" class="text-[10px] text-slate-500 mt-1">Límite del plan: 25 productos.</p>
+              </div>
+            </div>
+            <div class="lg:col-span-7 min-w-0">
+              <label class="block text-xs text-muted mb-2">Extras / add-ons</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="extrasCheckboxes">
+                <!-- injected -->
+              </div>
+              <p class="text-[10px] text-slate-500 mt-2">Marca los extras contratados. El precio total se actualiza solo.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sección: Pago, fechas y enlaces -->
+        <div class="border-t border-slate-700/50 pt-6 space-y-5">
+          <p class="text-xs font-semibold tracking-widest uppercase text-muted mb-4 flex items-center gap-2"><span class="w-5 h-5 rounded bg-ambar/15 text-ambar inline-flex items-center justify-center text-[10px] font-bold">3</span> Pago, fechas y enlaces</p>
+
+          <!-- Sub-fila A: Montos y pago -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
+            <div class="min-w-0 flex flex-col">
+              <label for="f_precio_total_usd" class="block text-xs text-muted mb-1.5">Precio total (USD) *</label>
+              <div class="relative min-w-0">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted text-sm pointer-events-none">$</span>
+                <input id="f_precio_total_usd" type="number" min="0" step="0.01" required class="field-input field-input-money" oninput="recalcSaldo()" />
+              </div>
+              <p class="text-[10px] text-slate-500 mt-1">Calculado automáticamente (editable).</p>
+            </div>
+            <div class="min-w-0 flex flex-col">
+              <label for="f_monto_pagado_usd" class="block text-xs text-muted mb-1.5">Monto pagado (USD)</label>
+              <div class="relative min-w-0">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted text-sm pointer-events-none">$</span>
+                <input id="f_monto_pagado_usd" type="number" min="0" step="0.01" value="0" class="field-input field-input-money" oninput="recalcSaldo()" />
+              </div>
+            </div>
+            <div class="min-w-0 flex flex-col">
+              <label for="f_saldo_pendiente_usd" class="block text-xs text-muted mb-1.5">Saldo pendiente (USD)</label>
+              <div class="relative min-w-0">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted text-sm pointer-events-none">$</span>
+                <input id="f_saldo_pendiente_usd" type="number" min="0" step="0.01" value="0" class="field-input field-input-money bg-grafito/90" readonly />
+              </div>
+              <p class="text-[10px] text-slate-500 mt-1">= total − pagado.</p>
+            </div>
+            <div class="min-w-0 flex flex-col">
+              <label for="f_estado_pago" class="block text-xs text-muted mb-1.5">Estado de pago</label>
+              <select id="f_estado_pago" class="field-input">
+                <option value="Pendiente">Pendiente</option>
+                <option value="50% Inicial">50% Inicial</option>
+                <option value="Pagado">Pagado</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Sub-fila B: Seguimiento y fechas -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
+            <div class="min-w-0 flex flex-col">
+              <label for="f_estado_proyecto" class="block text-xs text-muted mb-1.5">Estado del proyecto</label>
+              <select id="f_estado_proyecto" class="field-input">
+                <option value="Por iniciar">Por iniciar</option>
+                <option value="En montaje">En montaje</option>
+                <option value="Revisión">Revisión</option>
+                <option value="Entregado">Entregado</option>
+              </select>
+            </div>
+            <div class="min-w-0 flex flex-col">
+              <label for="f_fecha_inicio" class="block text-xs text-muted mb-1.5">Fecha inicio</label>
+              <input id="f_fecha_inicio" type="date" class="field-input" />
+            </div>
+            <div class="min-w-0 flex flex-col">
+              <label for="f_fecha_entrega" class="block text-xs text-muted mb-1.5">Fecha entrega</label>
+              <input id="f_fecha_entrega" type="date" class="field-input" />
+            </div>
+          </div>
+
+          <!-- Sub-fila C: Enlaces -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+            <div class="min-w-0 flex flex-col">
+              <label for="f_url_catalogo" class="block text-xs text-muted mb-1.5">URL catálogo (GitHub Pages)</label>
+              <input id="f_url_catalogo" type="url" placeholder="https://usuario.github.io/catalogo-cliente/" class="field-input" />
+            </div>
+            <div class="min-w-0 flex flex-col">
+              <label for="f_url_sheet_cliente" class="block text-xs text-muted mb-1.5">URL Google Sheet del cliente</label>
+              <input id="f_url_sheet_cliente" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." class="field-input" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Resumen calculadora -->
+        <div class="bg-grafito/50 border border-slate-700/50 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="text-sm">
+            <p class="text-muted">Resumen rápido</p>
+            <p class="text-tinta mt-0.5"><span class="text-muted">Plan:</span> <span id="calcPlanName" class="font-medium">Starter (25 prod)</span> <span class="text-muted">·</span> <span class="text-muted">Extras:</span> <span id="calcExtrasCount" class="font-medium">0</span></p>
+          </div>
+          <div class="flex items-end gap-5">
+            <div class="text-right">
+              <p class="text-[10px] uppercase tracking-widest text-muted">Total</p>
+              <p id="calcTotal" class="font-display font-bold text-2xl text-ambar">$50.00</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] uppercase tracking-widest text-muted">Saldo</p>
+              <p id="calcSaldo" class="font-display font-bold text-2xl text-rose-400">$50.00</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 pt-1 border-t border-slate-700/50">
+          <button type="button" id="deleteClientBtn" onclick="deleteCurrentClient()" class="hidden px-4 py-2.5 rounded-lg border border-rose-500/40 text-rose-300 hover:bg-rose-500/10 text-sm transition">Eliminar cliente</button>
+          <div class="flex gap-2 sm:ml-auto">
+            <button type="button" onclick="closeClientModal()" class="px-4 py-2.5 rounded-lg bg-grafito border border-slate-700/60 hover:border-slate-500 text-sm text-muted hover:text-tinta transition">Cancelar</button>
+            <button type="submit" class="btn-press px-5 py-2.5 rounded-lg bg-ambar hover:bg-ambar2 text-grafito font-semibold text-sm transition shadow-glow">Guardar cliente</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PLANES & MODELOS ==================== -->
+  <div id="planesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-pizarra border border-slate-700/60 rounded-2xl w-full max-w-5xl shadow-2xl fade-in max-h-[92vh] overflow-y-auto scrollbar-thin">
+      <div class="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 border-b border-slate-700/60 sticky top-0 bg-pizarra/95 backdrop-blur z-10">
+        <div>
+          <p class="text-[10px] font-semibold tracking-widest uppercase text-ambar mb-1">Referencia interna</p>
+          <h3 class="font-display font-bold text-2xl text-tinta">Planes &amp; Modelos</h3>
+          <p class="text-sm text-muted mt-1">Catálogo de servicios CZ Studio y estructura de datos para Google Sheets.</p>
+        </div>
+        <button onclick="closePlanesModal()" class="p-2 rounded-lg hover:bg-grafito text-muted hover:text-tinta transition" aria-label="Cerrar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="px-5 sm:px-6 py-5 space-y-6">
+        <!-- Planes -->
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <h4 class="font-display font-bold text-lg text-tinta">Planes base</h4>
+            <span class="text-[11px] text-muted">Modelo: <code class="text-ambar/90">planes</code></span>
+          </div>
+          <div class="overflow-x-auto scrollbar-thin">
+            <table class="w-full min-w-[680px] text-sm">
+              <thead>
+                <tr class="text-left text-[11px] tracking-widest uppercase text-muted border-b border-slate-700/60">
+                  <th class="py-2 pr-4 font-semibold">ID Plan</th>
+                  <th class="py-2 pr-4 font-semibold">Nombre</th>
+                  <th class="py-2 pr-4 font-semibold">Límite</th>
+                  <th class="py-2 pr-4 font-semibold">Precio base</th>
+                  <th class="py-2 pr-4 font-semibold">Optimización fotos</th>
+                  <th class="py-2 font-semibold">Descripción</th>
+                </tr>
+              </thead>
+              <tbody id="planesTableBody" class="divide-y divide-slate-700/40"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Extras -->
+        <div class="border-t border-slate-700/50 pt-5">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <h4 class="font-display font-bold text-lg text-tinta">Extras / add-ons</h4>
+            <span class="text-[11px] text-muted">Modelo: <code class="text-ambar/90">extras</code></span>
+          </div>
+          <div class="overflow-x-auto scrollbar-thin">
+            <table class="w-full min-w-[560px] text-sm">
+              <thead>
+                <tr class="text-left text-[11px] tracking-widest uppercase text-muted border-b border-slate-700/60">
+                  <th class="py-2 pr-4 font-semibold">ID Extra</th>
+                  <th class="py-2 pr-4 font-semibold">Nombre</th>
+                  <th class="py-2 pr-4 font-semibold">Precio</th>
+                </tr>
+              </thead>
+              <tbody id="extrasTableBody" class="divide-y divide-slate-700/40"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- CSV Schema -->
+        <div class="border-t border-slate-700/50 pt-5">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-3">
+            <div>
+              <h4 class="font-display font-bold text-lg text-tinta">Modelo <code class="text-ambar">clientes</code> (columnas CSV)</h4>
+              <p class="text-sm text-muted mt-1">Usa estos encabezados exactos en la <span class="text-tinta font-medium">Fila 1</span> de tu Google Sheet.</p>
+            </div>
+            <button onclick="copyCSVHeaders()" class="btn-press inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-ambar hover:bg-ambar2 text-grafito font-semibold text-sm transition self-start">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              Copiar encabezados CSV
+            </button>
+          </div>
+          <div class="bg-grafito/70 border border-slate-700/60 rounded-lg p-4 overflow-x-auto scrollbar-thin">
+            <code id="csvHeadersPreview" class="text-xs text-amber-100/90 whitespace-nowrap block"></code>
+          </div>
+          <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[11px]">
+            <div class="bg-grafito/30 border border-slate-700/40 rounded-lg px-3 py-2"><span class="text-ambar font-semibold">id_plan</span> <span class="text-muted">→ starter_25 | negocio_50 | pro_100</span></div>
+            <div class="bg-grafito/30 border border-slate-700/40 rounded-lg px-3 py-2"><span class="text-ambar font-semibold">estado_pago</span> <span class="text-muted">→ Pendiente | 50% Inicial | Pagado</span></div>
+            <div class="bg-grafito/30 border border-slate-700/40 rounded-lg px-3 py-2"><span class="text-ambar font-semibold">estado_proyecto</span> <span class="text-muted">→ Por iniciar | En montaje | Revisión | Entregado</span></div>
+            <div class="bg-grafito/30 border border-slate-700/40 rounded-lg px-3 py-2"><span class="text-ambar font-semibold">extras_ids</span> <span class="text-muted">→ separados por coma (ej. fotos_25,mayor_detal)</span></div>
+            <div class="bg-grafito/30 border border-slate-700/40 rounded-lg px-3 py-2"><span class="text-ambar font-semibold">whatsapp</span> <span class="text-muted">→ solo dígitos, formato internacional</span></div>
+            <div class="bg-grafito/30 border border-slate-700/40 rounded-lg px-3 py-2"><span class="text-ambar font-semibold">fechas</span> <span class="text-muted">→ formato YYYY-MM-DD</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-3 rounded-lg bg-[#1f2a1f] border border-emerald-500/40 text-emerald-100 text-sm shadow-2xl max-w-[92vw] text-center"></div>
+
+  <script>
+    // ============================================================
+    // CZ STUDIO — PANEL INTERNO
+    // Modelos de datos + lógica de UI (vanilla JS)
+    // ============================================================
+
+    // ---------- MODELO: planes (Catálogo de servicios CZ Studio) ----------
+    const PLANES = [
+      {
+        id_plan: 'starter_25',
+        nombre: 'Starter (25 prod)',
+        limite_productos: 25,
+        precio_base_usd: 50,
+        incluye_optimizacion_fotos: false,
+        descripcion: 'Catálogo base de hasta 25 productos. Ideal para negocios que arrancan su catálogo digital.'
+      },
+      {
+        id_plan: 'negocio_50',
+        nombre: 'Negocio (50 prod)',
+        limite_productos: 50,
+        precio_base_usd: 85,
+        incluye_optimizacion_fotos: true,
+        descripcion: 'Catálogo de hasta 50 productos con optimización de fotos incluida para una presentación más profesional.'
+      },
+      {
+        id_plan: 'pro_100',
+        nombre: 'Catálogo Pro (100 prod)',
+        limite_productos: 100,
+        precio_base_usd: 130,
+        incluye_optimizacion_fotos: true,
+        descripcion: 'Catálogo completo de hasta 100 productos, optimización de fotos y estructura lista para escalar.'
+      }
+    ];
+
+    // ---------- MODELO: extras (Add-ons y paquetes de imágenes) ----------
+    const EXTRAS = [
+      { id_extra: 'fotos_unidad', nombre: 'Foto editada/IA por unidad', precio_usd: 1.50 },
+      { id_extra: 'fotos_25',     nombre: 'Paquete 25 fotos estudio/IA', precio_usd: 20.00 },
+      { id_extra: 'fotos_50',     nombre: 'Paquete 50 fotos estudio/IA', precio_usd: 35.00 },
+      { id_extra: 'mayor_detal',  nombre: 'Lógica Mayor / Detal o Combos dinámicos', precio_usd: 30.00 },
+      { id_extra: 'dominio_com',  nombre: 'Configuración de Dominio propio .com', precio_usd: 15.00 }
+    ];
+
+    // ---------- MODELO: clientes (columnas exactas del CSV) ----------
+    const CSV_HEADERS = [
+      'id','negocio','rubro','cliente_contacto','whatsapp','id_plan','cant_productos','extras_ids',
+      'precio_total_usd','monto_pagado_usd','saldo_pendiente_usd','estado_pago','estado_proyecto',
+      'url_catalogo','url_sheet_cliente','fecha_inicio','fecha_entrega','notas'
+    ];
+
+    // ---------- DATOS DEMO (fallback) ----------
+    const DEMO_CLIENTES = [
+      {
+        id: 'CZ-001',
+        negocio: 'Bodega La Esquina',
+        rubro: 'Bodega',
+        cliente_contacto: 'María González',
+        whatsapp: '584121234567',
+        id_plan: 'starter_25',
+        cant_productos: 25,
+        extras_ids: 'fotos_25',
+        precio_total_usd: 70,
+        monto_pagado_usd: 35,
+        saldo_pendiente_usd: 35,
+        estado_pago: '50% Inicial',
+        estado_proyecto: 'Entregado',
+        url_catalogo: 'https://czstudio.github.io/bodega-la-esquina/',
+        url_sheet_cliente: 'https://docs.google.com/spreadsheets/d/demo-bodega',
+        fecha_inicio: '2026-03-01',
+        fecha_entrega: '2026-03-05',
+        notas: 'Cliente referido. Pidió paleta cálida.'
+      },
+      {
+        id: 'CZ-002',
+        negocio: 'Repuestos El Toro',
+        rubro: 'Repuestos',
+        cliente_contacto: 'Carlos Mendoza',
+        whatsapp: '584241112233',
+        id_plan: 'pro_100',
+        cant_productos: 80,
+        extras_ids: 'fotos_50,mayor_detal',
+        precio_total_usd: 195,
+        monto_pagado_usd: 195,
+        saldo_pendiente_usd: 0,
+        estado_pago: 'Pagado',
+        estado_proyecto: 'En montaje',
+        url_catalogo: 'https://czstudio.github.io/repuestos-el-toro/',
+        url_sheet_cliente: 'https://docs.google.com/spreadsheets/d/demo-repuestos',
+        fecha_inicio: '2026-04-10',
+        fecha_entrega: '2026-04-20',
+        notas: 'Incluye lógica mayor/detal. Faltan 20 productos por cargar.'
+      },
+      {
+        id: 'CZ-003',
+        negocio: 'Minimarket Don Luis',
+        rubro: 'Minimarket',
+        cliente_contacto: 'Luis Perdomo',
+        whatsapp: '584167778899',
+        id_plan: 'negocio_50',
+        cant_productos: 40,
+        extras_ids: '',
+        precio_total_usd: 85,
+        monto_pagado_usd: 0,
+        saldo_pendiente_usd: 85,
+        estado_pago: 'Pendiente',
+        estado_proyecto: 'Por iniciar',
+        url_catalogo: '',
+        url_sheet_cliente: 'https://docs.google.com/spreadsheets/d/demo-minimarket',
+        fecha_inicio: '2026-04-18',
+        fecha_entrega: '2026-04-28',
+        notas: 'Esperando listado de productos y fotos.'
+      },
+      {
+        id: 'CZ-004',
+        negocio: 'Licorería Premium 24/7',
+        rubro: 'Licorería',
+        cliente_contacto: 'Ana Rivas',
+        whatsapp: '584145556677',
+        id_plan: 'negocio_50',
+        cant_productos: 50,
+        extras_ids: 'fotos_25,dominio_com',
+        precio_total_usd: 120,
+        monto_pagado_usd: 60,
+        saldo_pendiente_usd: 60,
+        estado_pago: '50% Inicial',
+        estado_proyecto: 'Revisión',
+        url_catalogo: 'https://czstudio.github.io/licoreria-premium/',
+        url_sheet_cliente: 'https://docs.google.com/spreadsheets/d/demo-licoreria',
+        fecha_inicio: '2026-04-05',
+        fecha_entrega: '2026-04-15',
+        notas: 'Dominio .com solicitado. Revisión final de precios.'
+      },
+      {
+        id: 'CZ-005',
+        negocio: 'Taller Mecánico Rápido',
+        rubro: 'Taller',
+        cliente_contacto: 'José Herrera',
+        whatsapp: '584126669900',
+        id_plan: 'starter_25',
+        cant_productos: 10,
+        extras_ids: 'fotos_unidad,mayor_detal',
+        precio_total_usd: 81.50,
+        monto_pagado_usd: 81.50,
+        saldo_pendiente_usd: 0,
+        estado_pago: 'Pagado',
+        estado_proyecto: 'Entregado',
+        url_catalogo: 'https://czstudio.github.io/taller-rapido/',
+        url_sheet_cliente: 'https://docs.google.com/spreadsheets/d/demo-taller',
+        fecha_inicio: '2026-02-20',
+        fecha_entrega: '2026-02-25',
+        notas: '1 foto por unidad + combos de servicios. Sin inventario automático.'
+      }
+    ];
+
+    // ---------- ESTADO ----------
+    let clientes = [];
+    let filters = { search: '', plan: 'all', pago: 'all', proyecto: 'all' };
+    let dataSource = 'demo'; // 'demo' | 'csv'
+    let lastLoadTime = null;
+
+    const STORAGE_KEYS = {
+      sheetUrl: 'czstudio_sheet_csv_url',
+      appsScriptUrl: 'czstudio_apps_script_url',
+      localClients: 'czstudio_clientes_cache'
+    };
+
+    // ---------- UTILIDADES ----------
+    const $ = (id) => document.getElementById(id);
+    const fmtMoney = (n) => {
+      const num = Number(n) || 0;
+      return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+    const fmtMoneyShort = (n) => {
+      const num = Number(n) || 0;
+      if (Number.isInteger(num)) return '$' + num.toLocaleString('en-US');
+      return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+    const toNum = (v) => {
+      if (v === null || v === undefined || v === '') return 0;
+      const n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+      return Number.isFinite(n) ? n : 0;
+    };
+    const escapeHtml = (str) => String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+    const normalize = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+    const uid = () => 'CZ-' + String(Math.floor(100 + Math.random() * 900));
+
+    function getPlan(id) { return PLANES.find(p => p.id_plan === id) || null; }
+    function getExtra(id) { return EXTRAS.find(e => e.id_extra === id) || null; }
+    function planLabel(id) {
+      const p = getPlan(id);
+      return p ? p.nombre : (id || '—');
+    }
+    function planShort(id) {
+      const map = { starter_25: 'Starter 25', negocio_50: 'Negocio 50', pro_100: 'Pro 100' };
+      return map[id] || id || '—';
+    }
+    function parseExtrasIds(str) {
+      return String(str || '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+    function extrasLabel(str) {
+      const ids = parseExtrasIds(str);
+      if (!ids.length) return '—';
+      return ids.map(id => {
+        const e = getExtra(id);
+        return e ? e.nombre : id;
+      }).join(', ');
+    }
+    function extrasShort(str) {
+      const ids = parseExtrasIds(str);
+      if (!ids.length) return '<span class="text-slate-500">Sin extras</span>';
+      return ids.map(id => {
+        const e = getExtra(id);
+        const name = e ? e.nombre : id;
+        // short labels
+        const shortMap = {
+          fotos_unidad: 'Foto x unidad',
+          fotos_25: '25 fotos IA',
+          fotos_50: '50 fotos IA',
+          mayor_detal: 'Mayor/Detal',
+          dominio_com: 'Dominio .com'
+        };
+        return `<span class="inline-block px-2 py-0.5 rounded bg-grafito border border-slate-700/50 text-[10px] text-slate-300 mr-1 mb-1">${escapeHtml(shortMap[id] || name)}</span>`;
+      }).join('');
+    }
+
+    function badgePlan(id) {
+      const styles = {
+        starter_25: 'bg-sky-400/10 text-sky-300 border-sky-400/30',
+        negocio_50: 'bg-ambar/10 text-ambar border-ambar/30',
+        pro_100: 'bg-fuchsia-400/10 text-fuchsia-300 border-fuchsia-400/30'
+      };
+      const cls = styles[id] || 'bg-slate-500/10 text-slate-300 border-slate-500/30';
+      return `<span class="inline-flex items-center px-2.5 py-1 rounded-md border text-[11px] font-semibold whitespace-nowrap ${cls}">${escapeHtml(planShort(id))}</span>`;
+    }
+
+    function badgePago(estado) {
+      const map = {
+        'Pagado': 'bg-emerald-400/10 text-emerald-300 border-emerald-400/30',
+        '50% Inicial': 'bg-ambar/10 text-ambar border-ambar/30',
+        'Pendiente': 'bg-rose-400/10 text-rose-300 border-rose-400/30'
+      };
+      const cls = map[estado] || 'bg-slate-500/10 text-slate-300 border-slate-500/30';
+      const dot = {
+        'Pagado': 'bg-emerald-400',
+        '50% Inicial': 'bg-ambar',
+        'Pendiente': 'bg-rose-400'
+      }[estado] || 'bg-slate-400';
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-semibold whitespace-nowrap ${cls}"><span class="w-1.5 h-1.5 rounded-full ${dot}"></span>${escapeHtml(estado || '—')}</span>`;
+    }
+
+    function badgeProyecto(estado) {
+      const map = {
+        'Entregado': 'bg-emerald-400/10 text-emerald-300 border-emerald-400/30',
+        'Revisión': 'bg-violet-400/10 text-violet-300 border-violet-400/30',
+        'En montaje': 'bg-sky-400/10 text-sky-300 border-sky-400/30',
+        'Por iniciar': 'bg-slate-500/10 text-slate-300 border-slate-500/30'
+      };
+      const cls = map[estado] || 'bg-slate-500/10 text-slate-300 border-slate-500/30';
+      return `<span class="inline-flex items-center px-2.5 py-1 rounded-md border text-[11px] font-semibold whitespace-nowrap ${cls}">${escapeHtml(estado || '—')}</span>`;
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return escapeHtml(iso);
+      return `${m[3]}/${m[2]}/${m[1]}`;
+    }
+
+    // ---------- CSV PARSE / EXPORT ----------
+    function parseCSV(text) {
+      // Robust CSV parser (handles quotes, commas, newlines)
+      const rows = [];
+      let row = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cur += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cur += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',') { row.push(cur); cur = ''; }
+          else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+          else if (ch === '\r') { /* skip */ }
+          else { cur += ch; }
+        }
+      }
+      // last cell
+      if (cur.length > 0 || row.length > 0) { row.push(cur); rows.push(row); }
+      // drop empty trailing rows
+      return rows.filter(r => r.some(cell => String(cell).trim() !== ''));
+    }
+
+    function csvToClientes(csvText) {
+      const rows = parseCSV(csvText);
+      if (!rows.length) return [];
+      const headers = rows[0].map(h => String(h).trim().replace(/^\uFEFF/, '').trim());
+      const idx = (name) => headers.indexOf(name);
+      // If headers don't match, attempt positional mapping
+      const hasKnown = headers.includes('id') && headers.includes('negocio');
+      // Alias: la F1 de Sheets puede llamarse "plan" en vez de "id_plan"
+      const idPlanCol = idx('id_plan') >= 0 ? idx('id_plan') : idx('plan');
+      const out = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const get = (name, fallbackIndex) => {
+          let j = hasKnown ? idx(name) : fallbackIndex;
+          if (name === 'id_plan' && j < 0) j = idPlanCol;
+          return (j >= 0 && j < r.length) ? r[j] : '';
+        };
+        const obj = {};
+        CSV_HEADERS.forEach((h, k) => { obj[h] = String(get(h, k) ?? '').trim(); });
+        // Coerce numbers
+        obj.cant_productos = toNum(obj.cant_productos);
+        obj.precio_total_usd = toNum(obj.precio_total_usd);
+        obj.monto_pagado_usd = toNum(obj.monto_pagado_usd);
+        obj.saldo_pendiente_usd = toNum(obj.saldo_pendiente_usd);
+        // Recompute saldo if missing
+        if (obj.saldo_pendiente_usd === 0 && (obj.precio_total_usd || obj.monto_pagado_usd)) {
+          obj.saldo_pendiente_usd = Math.max(0, obj.precio_total_usd - obj.monto_pagado_usd);
+        }
+        // Skip completely empty rows
+        if (!obj.id && !obj.negocio) continue;
+        out.push(normalizeClient(obj));
+      }
+      return out;
+    }
+
+    function normalizeEstadoProyecto(value) {
+      const key = normalize(String(value || '').trim()); // sin tildes, minúsculas y trim
+      const map = {
+        'por iniciar': 'Por iniciar',
+        'en montaje': 'En montaje',
+        'revision': 'Revisión',
+        'entregado': 'Entregado'
+      };
+      return map[key] || 'Por iniciar';
+    }
+
+    function normalizeClient(c) {
+      const plan = getPlan(c.id_plan) ? c.id_plan : (c.id_plan || 'starter_25');
+      const total = toNum(c.precio_total_usd);
+      const pagado = toNum(c.monto_pagado_usd);
+      const saldo = c.saldo_pendiente_usd !== '' && c.saldo_pendiente_usd !== undefined
+        ? toNum(c.saldo_pendiente_usd)
+        : Math.max(0, total - pagado);
+      return {
+        id: String(c.id || '').trim(),
+        negocio: String(c.negocio || '').trim(),
+        rubro: String(c.rubro || '').trim(),
+        cliente_contacto: String(c.cliente_contacto || '').trim(),
+        whatsapp: String(c.whatsapp || '').replace(/\D/g, ''),
+        id_plan: plan,
+        cant_productos: toNum(c.cant_productos),
+        extras_ids: String(c.extras_ids || '').split(',').map(s => s.trim()).filter(Boolean).join(','),
+        precio_total_usd: total,
+        monto_pagado_usd: pagado,
+        saldo_pendiente_usd: Math.max(0, saldo),
+        estado_pago: ['Pendiente','50% Inicial','Pagado'].includes(c.estado_pago) ? c.estado_pago : inferEstadoPago(total, pagado),
+        estado_proyecto: normalizeEstadoProyecto(c.estado_proyecto),
+        url_catalogo: String(c.url_catalogo || '').trim(),
+        url_sheet_cliente: String(c.url_sheet_cliente || '').trim(),
+        fecha_inicio: String(c.fecha_inicio || '').trim(),
+        fecha_entrega: String(c.fecha_entrega || '').trim(),
+        notas: String(c.notas || '').trim()
+      };
+    }
+
+    function inferEstadoPago(total, pagado) {
+      if (pagado <= 0) return 'Pendiente';
+      if (pagado >= total && total > 0) return 'Pagado';
+      return '50% Inicial';
+    }
+
+    function toCSV(clients) {
+      const escape = (val) => {
+        const s = String(val ?? '');
+        if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      };
+      const lines = [CSV_HEADERS.join(',')];
+      clients.forEach(c => {
+        const row = CSV_HEADERS.map(h => escape(c[h] ?? ''));
+        lines.push(row.join(','));
+      });
+      return lines.join('\n');
+    }
+
+    function downloadText(filename, text, mime = 'text/csv;charset=utf-8;') {
+      const blob = new Blob([text], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV() {
+      const csv = toCSV(clientes);
+      const stamp = new Date().toISOString().slice(0,10);
+      downloadText(`cz-studio-clientes-${stamp}.csv`, csv);
+      showToast('CSV exportado correctamente.');
+    }
+
+    // ---------- FUENTE DE DATOS ----------
+    function getConfig() {
+      return {
+        sheetUrl: localStorage.getItem(STORAGE_KEYS.sheetUrl) || '',
+        appsScriptUrl: localStorage.getItem(STORAGE_KEYS.appsScriptUrl) || ''
+      };
+    }
+
+    function saveSourceConfig() {
+      const sheetUrl = $('configSheetUrl').value.trim();
+      const appsScriptUrl = $('configAppsScriptUrl').value.trim();
+      localStorage.setItem(STORAGE_KEYS.sheetUrl, sheetUrl);
+      localStorage.setItem(STORAGE_KEYS.appsScriptUrl, appsScriptUrl);
+      closeSourceModal();
+      if (sheetUrl) {
+        loadFromSheetUrl(sheetUrl);
+      } else {
+        loadDemoData();
+      }
+    }
+
+    function clearSourceConfig() {
+      localStorage.removeItem(STORAGE_KEYS.sheetUrl);
+      $('configSheetUrl').value = '';
+      closeSourceModal();
+      loadDemoData();
+      showToast('Modo demo activado.');
+    }
+
+    async function loadFromSheetUrl(url) {
+      setLoading(true);
+      try {
+        const bust = (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+        const res = await fetch(url + bust, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        const parsed = csvToClientes(text);
+
+        // CSV conectado pero sin registros (ej. hoja recién creada con solo encabezados):
+        // NO es un error de red. Se respeta la hoja vacía.
+        clientes = parsed;
+        dataSource = 'csv';
+        lastLoadTime = new Date();
+        persistLocalCache();
+        setStatus('live');
+        renderAll();
+        if (parsed.length === 0) {
+          showToast('Conectado a Google Sheets (0 clientes).');
+        } else {
+          showToast('Datos cargados desde Google Sheets (' + clientes.length + ' registros).');
+        }
+        return { ok: true, count: parsed.length };
+      } catch (err) {
+        console.error('Error cargando CSV:', err);
+        setStatus('error');
+        // Fallback a demo SOLO cuando el fetch falla por red/HTTP y no hay datos previos.
+        if (!clientes.length) {
+          clientes = DEMO_CLIENTES.map(normalizeClient);
+          dataSource = 'demo';
+          setStatus('demo');
+        }
+        renderAll();
+        showToast('No se pudo cargar el CSV. Se mantienen los datos actuales. (' + (err.message || 'error') + ')', true);
+        return { ok: false, count: clientes.length, error: err };
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function loadDemoData() {
+      clientes = DEMO_CLIENTES.map(normalizeClient);
+      dataSource = 'demo';
+      lastLoadTime = new Date();
+      persistLocalCache();
+      setStatus('demo');
+      renderAll();
+    }
+
+    function reloadData() {
+      const { sheetUrl } = getConfig();
+      if (sheetUrl) {
+        loadFromSheetUrl(sheetUrl);
+      } else {
+        // reload demo but keep local edits? Better reload demo fresh
+        loadDemoData();
+        showToast('Datos demo recargados.');
+      }
+    }
+
+    function persistLocalCache() {
+      try { localStorage.setItem(STORAGE_KEYS.localClients, JSON.stringify(clientes)); } catch (e) { /* ignore */ }
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.localClients);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) return parsed.map(normalizeClient);
+      } catch (e) { /* ignore */ }
+      return null;
+    }
+
+    function setStatus(mode) {
+      const dot = $('statusDot');
+      const label = $('statusLabel');
+      const meta = $('statusMeta');
+      dot.className = 'w-2.5 h-2.5 rounded-full';
+      if (mode === 'live') {
+        dot.classList.add('bg-emerald-400');
+        label.textContent = 'Live CSV';
+        meta.textContent = 'Google Sheets conectado';
+      } else if (mode === 'error') {
+        dot.classList.add('bg-rose-400');
+        label.textContent = 'Error de conexión';
+        meta.textContent = 'Revisa la URL o tu conexión';
+      } else if (mode === 'loading') {
+        dot.classList.add('bg-ambar', 'animate-pulse');
+        label.textContent = 'Cargando...';
+        meta.textContent = 'Obteniendo datos';
+      } else {
+        dot.classList.add('bg-amber-300');
+        label.textContent = 'Datos Demo';
+        meta.textContent = 'Modo local / ejemplo';
+      }
+    }
+
+    function setLoading(on) {
+      const icon = $('reloadIcon');
+      if (on) {
+        setStatus('loading');
+        icon.classList.add('animate-spin');
+      } else {
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    // ---------- IMPORT LOCAL / TEMP URL ----------
+    function handleFileImport(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = csvToClientes(String(e.target.result || ''));
+          if (!parsed.length) throw new Error('CSV vacío o inválido.');
+          clientes = parsed;
+          dataSource = 'demo'; // local import, not live
+          lastLoadTime = new Date();
+          persistLocalCache();
+          setStatus('demo');
+          $('statusLabel').textContent = 'CSV importado';
+          $('statusMeta').textContent = file.name;
+          renderAll();
+          closeSourceModal();
+          showToast('CSV importado: ' + clientes.length + ' clientes.');
+        } catch (err) {
+          showToast('No se pudo leer el CSV: ' + (err.message || 'error'), true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function importFromTempUrl() {
+      const url = $('tempCsvUrl').value.trim();
+      if (!url) { showToast('Pega una URL CSV primero.', true); return; }
+      setLoading(true);
+      try {
+        const bust = (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+        const res = await fetch(url + bust, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        const parsed = csvToClientes(text);
+        if (!parsed.length) throw new Error('El CSV no contiene registros válidos.');
+        clientes = parsed;
+        dataSource = 'demo';
+        lastLoadTime = new Date();
+        persistLocalCache();
+        setStatus('demo');
+        $('statusLabel').textContent = 'CSV importado';
+        $('statusMeta').textContent = 'Desde URL temporal';
+        renderAll();
+        closeSourceModal();
+        showToast('Datos importados desde URL (' + clientes.length + ' registros).');
+      } catch (err) {
+        showToast('No se pudo importar desde la URL: ' + (err.message || 'error'), true);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // ---------- RENDER ----------
+    function renderAll() {
+      renderKPIs();
+      renderClients();
+      renderPlanesModal();
+      updateLastUpdated();
+    }
+
+    function renderKPIs() {
+      const total = clientes.length;
+      // "Clientes activos" = todos los que no están marcados como entregado? Or all? 
+      // Better: count all in cartera, and show "activos (no entregados)" as sub. But KPI label says "Total Clientes Activos".
+      const activos = clientes.filter(c => c.estado_proyecto !== 'Entregado').length;
+      const totalFacturado = clientes.reduce((s, c) => s + toNum(c.precio_total_usd), 0);
+      const totalPagado = clientes.reduce((s, c) => s + toNum(c.monto_pagado_usd), 0);
+      const totalPendiente = clientes.reduce((s, c) => s + toNum(c.saldo_pendiente_usd), 0);
+
+      const sCount = clientes.filter(c => c.id_plan === 'starter_25').length;
+      const nCount = clientes.filter(c => c.id_plan === 'negocio_50').length;
+      const pCount = clientes.filter(c => c.id_plan === 'pro_100').length;
+
+      $('kpiActivos').textContent = String(activos);
+      $('kpiActivosSub').textContent = `${activos} activos · ${total} en cartera`;
+
+      $('kpiFacturado').textContent = fmtMoneyShort(totalFacturado);
+      $('kpiFacturadoSub').textContent = `Cobrado: ${fmtMoneyShort(totalPagado)}`;
+
+      $('kpiPendiente').textContent = fmtMoneyShort(totalPendiente);
+      const pendientesCount = clientes.filter(c => toNum(c.saldo_pendiente_usd) > 0).length;
+      $('kpiPendienteSub').textContent = `${pendientesCount} cliente${pendientesCount === 1 ? '' : 's'} con saldo`;
+
+      $('kpiPlanes').textContent = `S:${sCount} • N:${nCount} • P:${pCount}`;
+      $('kpiPlanesSub').textContent = 'Starter · Negocio · Pro';
+    }
+
+    function getFilteredClientes() {
+      const q = normalize(filters.search);
+      return clientes.filter(c => {
+        const matchSearch = !q || [c.id, c.negocio, c.cliente_contacto, c.rubro, c.notas]
+          .some(v => normalize(v).includes(q));
+        const matchPlan = filters.plan === 'all' || c.id_plan === filters.plan;
+        const matchPago = filters.pago === 'all' || c.estado_pago === filters.pago;
+        const matchProyecto = filters.proyecto === 'all' || c.estado_proyecto === filters.proyecto;
+        return matchSearch && matchPlan && matchPago && matchProyecto;
+      });
+    }
+
+    function renderClients() {
+      const list = getFilteredClientes();
+      $('resultsCount').textContent = String(list.length);
+      renderTable(list);
+      renderCards(list);
+    }
+
+    function progressBar(cant, limite) {
+      const max = toNum(limite) || 1;
+      const val = toNum(cant);
+      const pct = Math.max(0, Math.min(100, (val / max) * 100));
+      const over = val > max;
+      const color = over ? 'bg-rose-400' : (pct >= 100 ? 'bg-emerald-400' : 'bg-ambar');
+      return `
+        <div class="min-w-[120px]">
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <span class="text-tinta font-medium">${val} / ${max}</span>
+            <span class="text-muted">${Math.round(pct)}%</span>
+          </div>
+          <div class="h-1.5 w-full bg-grafito rounded-full overflow-hidden border border-slate-700/40">
+            <div class="h-full ${color} rounded-full" style="width:${pct}%"></div>
+          </div>
+        </div>`;
+    }
+
+    function actionButtons(c) {
+      const waMsg = encodeURIComponent(`Hola ${c.cliente_contacto || ''}, te escribo de CZ Studio sobre tu catálogo de ${c.negocio || ''}.`.trim());
+      const waLink = c.whatsapp ? `https://wa.me/${c.whatsapp}?text=${waMsg}` : '';
+      const catLink = c.url_catalogo || '';
+      const sheetLink = c.url_sheet_cliente || '';
+
+      const btnBase = 'inline-flex items-center justify-center w-8 h-8 rounded-md border transition';
+      const btnOn = 'border-slate-700/60 bg-grafito/40 hover:border-ambar/60 hover:text-ambar text-slate-300';
+      const btnOff = 'border-slate-800/60 bg-grafito/20 text-slate-600 cursor-not-allowed pointer-events-none';
+
+      return `
+        <div class="flex items-center justify-end gap-1.5">
+          <a ${waLink ? `href="${escapeHtml(waLink)}" target="_blank" rel="noopener"` : ''} class="${btnBase} ${waLink ? btnOn : btnOff}" title="${waLink ? 'WhatsApp' : 'Sin WhatsApp'}" aria-label="WhatsApp">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          </a>
+          <a ${catLink ? `href="${escapeHtml(catLink)}" target="_blank" rel="noopener"` : ''} class="${btnBase} ${catLink ? btnOn : btnOff}" title="${catLink ? 'Abrir catálogo' : 'Sin catálogo'}" aria-label="Catálogo">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>
+          <a ${sheetLink ? `href="${escapeHtml(sheetLink)}" target="_blank" rel="noopener"` : ''} class="${btnBase} ${sheetLink ? btnOn : btnOff}" title="${sheetLink ? 'Abrir Sheet del cliente' : 'Sin Sheet'}" aria-label="Sheet">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18M10 3v18M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>
+          </a>
+          <button onclick="openClientModal('${escapeHtml(c.id)}')" class="${btnBase} ${btnOn}" title="Editar / Ver detalle" aria-label="Editar">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          </button>
+        </div>`;
+    }
+
+    function renderTable(list) {
+      const tbody = $('clientsTableBody');
+      const empty = $('emptyTable');
+      if (!list.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      tbody.innerHTML = list.map(c => {
+        const plan = getPlan(c.id_plan);
+        const limite = plan ? plan.limite_productos : 0;
+        return `
+          <tr class="hover:bg-white/[0.02] transition">
+            <td class="px-4 py-3 align-top">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-grafito border border-slate-700/60 flex items-center justify-center shrink-0">
+                  <span class="font-display font-bold text-ambar text-sm">${escapeHtml((c.negocio || 'C').charAt(0).toUpperCase())}</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <p class="font-semibold text-tinta truncate max-w-[220px]">${escapeHtml(c.negocio || '—')}</p>
+                    <span class="text-[10px] text-muted font-mono">${escapeHtml(c.id || '')}</span>
+                  </div>
+                  <p class="text-xs text-muted mt-0.5">${escapeHtml(c.rubro || 'Sin rubro')} · ${escapeHtml(c.cliente_contacto || 'Sin contacto')}</p>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-3 align-top">${badgePlan(c.id_plan)}</td>
+            <td class="px-4 py-3 align-top">${progressBar(c.cant_productos, limite)}</td>
+            <td class="px-4 py-3 align-top">
+              <div class="max-w-[220px]">${extrasShort(c.extras_ids)}</div>
+            </td>
+            <td class="px-4 py-3 align-top">
+              <div class="space-y-1.5">
+                ${badgePago(c.estado_pago)}
+                <div class="text-[11px] text-muted">
+                  <span class="text-slate-300">${fmtMoney(c.monto_pagado_usd)}</span>
+                  <span class="text-slate-600"> / </span>
+                  <span>${fmtMoney(c.precio_total_usd)}</span>
+                </div>
+                ${toNum(c.saldo_pendiente_usd) > 0 ? `<div class="text-[11px] text-rose-300">Debe: ${fmtMoney(c.saldo_pendiente_usd)}</div>` : `<div class="text-[11px] text-emerald-400/80">Sin saldo</div>`}
+              </div>
+            </td>
+            <td class="px-4 py-3 align-top">${badgeProyecto(c.estado_proyecto)}</td>
+            <td class="px-4 py-3 align-top whitespace-nowrap">
+              <div class="text-sm text-tinta">${formatDate(c.fecha_entrega)}</div>
+              <div class="text-[10px] text-muted mt-0.5">Inicio: ${formatDate(c.fecha_inicio)}</div>
+            </td>
+            <td class="px-4 py-3 align-top">${actionButtons(c)}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderCards(list) {
+      const container = $('clientsCards');
+      const empty = $('emptyCards');
+      if (!list.length) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      container.innerHTML = list.map(c => {
+        const plan = getPlan(c.id_plan);
+        const limite = plan ? plan.limite_productos : 0;
+        return `
+          <article class="bg-pizarra/80 border border-slate-700/60 rounded-xl p-4 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-lg bg-grafito border border-slate-700/60 flex items-center justify-center shrink-0">
+                  <span class="font-display font-bold text-ambar text-base">${escapeHtml((c.negocio || 'C').charAt(0).toUpperCase())}</span>
+                </div>
+                <div class="min-w-0">
+                  <p class="font-semibold text-tinta leading-tight truncate">${escapeHtml(c.negocio || '—')}</p>
+                  <p class="text-[11px] text-muted mt-0.5"><span class="font-mono">${escapeHtml(c.id || '')}</span> · ${escapeHtml(c.rubro || 'Sin rubro')}</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(c.cliente_contacto || 'Sin contacto')}</p>
+                </div>
+              </div>
+              <div class="shrink-0">${badgePlan(c.id_plan)}</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-grafito/40 rounded-lg p-2.5 border border-slate-700/30">
+                <p class="text-[10px] uppercase tracking-widest text-muted mb-1">Pago</p>
+                <div>${badgePago(c.estado_pago)}</div>
+                <p class="text-[11px] text-slate-300 mt-1.5">${fmtMoney(c.monto_pagado_usd)} <span class="text-slate-500">/ ${fmtMoney(c.precio_total_usd)}</span></p>
+                ${toNum(c.saldo_pendiente_usd) > 0
+                  ? `<p class="text-[11px] text-rose-300">Debe ${fmtMoney(c.saldo_pendiente_usd)}</p>`
+                  : `<p class="text-[11px] text-emerald-400/80">Sin saldo</p>`}
+              </div>
+              <div class="bg-grafito/40 rounded-lg p-2.5 border border-slate-700/30">
+                <p class="text-[10px] uppercase tracking-widest text-muted mb-1">Proyecto</p>
+                <div>${badgeProyecto(c.estado_proyecto)}</div>
+                <p class="text-[11px] text-slate-300 mt-1.5">Entrega: ${formatDate(c.fecha_entrega)}</p>
+                <p class="text-[10px] text-muted">Inicio: ${formatDate(c.fecha_inicio)}</p>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-[10px] uppercase tracking-widest text-muted mb-1.5">Productos</p>
+              ${progressBar(c.cant_productos, limite)}
+            </div>
+
+            <div>
+              <p class="text-[10px] uppercase tracking-widest text-muted mb-1.5">Extras</p>
+              <div>${extrasShort(c.extras_ids)}</div>
+            </div>
+
+            ${c.notas ? `<p class="text-[11px] text-slate-400 bg-grafito/30 rounded-md px-2.5 py-2 border border-slate-700/30"><span class="text-muted">Nota:</span> ${escapeHtml(c.notas)}</p>` : ''}
+
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-700/40">
+              <span class="text-[10px] text-muted">Acciones rápidas</span>
+              ${actionButtons(c)}
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function renderPlanesModal() {
+      // Planes table
+      $('planesTableBody').innerHTML = PLANES.map(p => `
+        <tr class="align-top">
+          <td class="py-3 pr-4"><code class="text-ambar/90 text-xs">${escapeHtml(p.id_plan)}</code></td>
+          <td class="py-3 pr-4 font-medium text-tinta">${escapeHtml(p.nombre)}</td>
+          <td class="py-3 pr-4 text-slate-300">${p.limite_productos} productos</td>
+          <td class="py-3 pr-4 font-semibold text-ambar">${fmtMoney(p.precio_base_usd)}</td>
+          <td class="py-3 pr-4">${p.incluye_optimizacion_fotos
+            ? '<span class="text-emerald-400 text-xs font-medium">Sí, incluida</span>'
+            : '<span class="text-slate-500 text-xs">No incluida</span>'}</td>
+          <td class="py-3 text-muted text-xs leading-relaxed">${escapeHtml(p.descripcion)}</td>
+        </tr>
+      `).join('');
+
+      // Extras table
+      $('extrasTableBody').innerHTML = EXTRAS.map(e => `
+        <tr>
+          <td class="py-3 pr-4"><code class="text-ambar/90 text-xs">${escapeHtml(e.id_extra)}</code></td>
+          <td class="py-3 pr-4 text-tinta">${escapeHtml(e.nombre)}</td>
+          <td class="py-3 pr-4 font-semibold text-ambar">${fmtMoney(e.precio_usd)}</td>
+        </tr>
+      `).join('');
+
+      // Headers preview
+      $('csvHeadersPreview').textContent = CSV_HEADERS.join(',');
+    }
+
+    function updateLastUpdated() {
+      const el = $('lastUpdated');
+      if (!lastLoadTime) { el.textContent = 'Última actualización: —'; return; }
+      const d = lastLoadTime;
+      const pad = (n) => String(n).padStart(2, '0');
+      el.textContent = `Última actualización: ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    // ---------- FILTROS ----------
+    function bindFilterPills() {
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const group = btn.dataset.filter;
+          const value = btn.dataset.value;
+          filters[group] = value;
+          // update active class within group
+          document.querySelectorAll(`.filter-pill[data-filter="${group}"]`).forEach(b => b.classList.remove('pill-active'));
+          btn.classList.add('pill-active');
+          renderClients();
+        });
+      });
+    }
+
+    function resetFilters() {
+      filters = { search: '', plan: 'all', pago: 'all', proyecto: 'all' };
+      $('searchInput').value = '';
+      document.querySelectorAll('.filter-pill').forEach(b => {
+        b.classList.toggle('pill-active', b.dataset.value === 'all');
+      });
+      renderClients();
+    }
+
+    // ---------- MODALES ----------
+    function openModal(id) {
+      const m = $(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal(id) {
+      const m = $(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      // only restore scroll if no other modals open
+      const anyOpen = ['sourceModal','clientModal','planesModal'].some(mid => !$(mid).classList.contains('hidden'));
+      if (!anyOpen) document.body.style.overflow = '';
+    }
+
+    function openSourceModal() {
+      const cfg = getConfig();
+      $('configSheetUrl').value = cfg.sheetUrl;
+      $('configAppsScriptUrl').value = cfg.appsScriptUrl;
+      $('tempCsvUrl').value = '';
+      $('csvFileInput').value = '';
+      openModal('sourceModal');
+    }
+    function closeSourceModal() { closeModal('sourceModal'); }
+
+    function openPlanesModal() { openModal('planesModal'); }
+    function closePlanesModal() { closeModal('planesModal'); }
+
+    function openClientModal(clientId) {
+      buildExtrasCheckboxes();
+      const isEdit = !!clientId;
+      const c = isEdit ? clientes.find(x => x.id === clientId) : null;
+      $('clientModalTitle').textContent = isEdit ? 'Editar cliente' : 'Nuevo cliente';
+      $('deleteClientBtn').classList.toggle('hidden', !isEdit);
+      $('f_original_id').value = isEdit ? c.id : '';
+
+      // Defaults
+      const d = c ? { ...c } : {
+        id: nextClientId(),
+        negocio: '',
+        rubro: '',
+        cliente_contacto: '',
+        whatsapp: '',
+        id_plan: 'starter_25',
+        cant_productos: 0,
+        extras_ids: '',
+        precio_total_usd: 50,
+        monto_pagado_usd: 0,
+        saldo_pendiente_usd: 50,
+        estado_pago: 'Pendiente',
+        estado_proyecto: 'Por iniciar',
+        url_catalogo: '',
+        url_sheet_cliente: '',
+        fecha_inicio: todayISO(),
+        fecha_entrega: '',
+        notas: ''
+      };
+
+      $('f_id').value = d.id || '';
+      $('f_negocio').value = d.negocio || '';
+      $('f_rubro').value = d.rubro || '';
+      $('f_cliente_contacto').value = d.cliente_contacto || '';
+      $('f_whatsapp').value = d.whatsapp || '';
+      $('f_id_plan').value = d.id_plan || 'starter_25';
+      $('f_cant_productos').value = toNum(d.cant_productos);
+      $('f_precio_total_usd').value = toNum(d.precio_total_usd);
+      $('f_monto_pagado_usd').value = toNum(d.monto_pagado_usd);
+      $('f_saldo_pendiente_usd').value = toNum(d.saldo_pendiente_usd);
+      $('f_estado_pago').value = d.estado_pago || 'Pendiente';
+      $('f_estado_proyecto').value = normalizeEstadoProyecto(d.estado_proyecto);
+      $('f_url_catalogo').value = d.url_catalogo || '';
+      $('f_url_sheet_cliente').value = d.url_sheet_cliente || '';
+      $('f_fecha_inicio').value = d.fecha_inicio || '';
+      $('f_fecha_entrega').value = d.fecha_entrega || '';
+      $('f_notas').value = d.notas || '';
+
+      // extras checkboxes
+      const selected = parseExtrasIds(d.extras_ids);
+      document.querySelectorAll('.extra-check').forEach(cb => {
+        cb.checked = selected.includes(cb.value);
+      });
+
+      syncPlanLimitHint();
+      // If new, compute totals from plan defaults
+      if (!isEdit) {
+        recalcTotals();
+      } else {
+        // Ensure saldo is consistent sin pisar el estado de pago guardado
+        recalcSaldo({ suggestPago: false });
+        updateCalcSummary();
+      }
+
+      openModal('clientModal');
+    }
+
+    function closeClientModal() { closeModal('clientModal'); }
+
+    function nextClientId() {
+      // find max numeric suffix
+      let max = 0;
+      clientes.forEach(c => {
+        const m = String(c.id || '').match(/(\d+)/);
+        if (m) max = Math.max(max, parseInt(m[1], 10));
+      });
+      const n = max + 1;
+      return 'CZ-' + String(n).padStart(3, '0');
+    }
+
+    function buildExtrasCheckboxes() {
+      const container = $('extrasCheckboxes');
+      container.innerHTML = EXTRAS.map(e => `
+        <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-700/50 bg-grafito/30 hover:border-ambar/40 cursor-pointer transition">
+          <input type="checkbox" class="extra-check mt-0.5 accent-[#F5A623] w-4 h-4" value="${escapeHtml(e.id_extra)}" onchange="recalcTotals()" />
+          <div class="min-w-0">
+            <p class="text-sm text-tinta leading-tight">${escapeHtml(e.nombre)}</p>
+            <p class="text-[11px] text-ambar mt-0.5 font-medium">${fmtMoney(e.precio_usd)}</p>
+          </div>
+        </label>
+      `).join('');
+    }
+
+    function getSelectedExtrasIds() {
+      return Array.from(document.querySelectorAll('.extra-check:checked')).map(cb => cb.value);
+    }
+
+    function recalcTotals() {
+      const planId = $('f_id_plan').value;
+      const plan = getPlan(planId);
+      const base = plan ? plan.precio_base_usd : 0;
+      const extrasSum = getSelectedExtrasIds().reduce((sum, id) => {
+        const e = getExtra(id);
+        return sum + (e ? toNum(e.precio_usd) : 0);
+      }, 0);
+      const total = Math.round((base + extrasSum) * 100) / 100;
+      const t = Number(total.toFixed(2));
+      $('f_precio_total_usd').value = (Math.round(t * 100) % 100 === 0)
+        ? String(t.toFixed(0))
+        : (Math.round(t * 100) % 10 === 0 ? String(t.toFixed(1)) : String(t.toFixed(2)));
+      recalcSaldo();
+      syncPlanLimitHint();
+      updateCalcSummary();
+    }
+
+    function recalcSaldo(opts = {}) {
+      const { suggestPago = true } = opts;
+      const total = toNum($('f_precio_total_usd').value);
+      const pagado = toNum($('f_monto_pagado_usd').value);
+      const saldo = Math.max(0, Math.round((total - pagado) * 100) / 100);
+      // format nicely
+      $('f_saldo_pendiente_usd').value = (Math.round(saldo * 100) % 100 === 0) ? String(saldo.toFixed(0)) : String(saldo.toFixed(2)).replace(/0$/,'');
+      // Auto-suggest estado_pago cuando cambia el monto (puede ajustarse manualmente después)
+      if (suggestPago) autoSuggestEstadoPago(total, pagado);
+      updateCalcSummary();
+    }
+
+    function autoSuggestEstadoPago(total, pagado) {
+      const sel = $('f_estado_pago');
+      const suggested = inferEstadoPago(total, pagado);
+      sel.value = suggested;
+    }
+
+    function syncPlanLimitHint() {
+      const plan = getPlan($('f_id_plan').value);
+      const limite = plan ? plan.limite_productos : 0;
+      const cant = toNum($('f_cant_productos').value);
+      const hint = $('planLimitHint');
+      let msg = `Límite del plan: ${limite} productos.`;
+      if (cant > limite && limite > 0) msg += ` ⚠️ Excede el límite por ${cant - limite}.`;
+      else if (cant === limite && limite > 0) msg += ' ✓ Límite completo.';
+      else if (limite > 0) msg += ` Disponibles: ${limite - cant}.`;
+      hint.textContent = msg;
+      hint.className = 'text-[10px] mt-1 ' + (cant > limite ? 'text-rose-300' : 'text-slate-500');
+    }
+
+    function updateCalcSummary() {
+      const plan = getPlan($('f_id_plan').value);
+      $('calcPlanName').textContent = plan ? plan.nombre : '—';
+      $('calcExtrasCount').textContent = String(getSelectedExtrasIds().length);
+      $('calcTotal').textContent = fmtMoney(toNum($('f_precio_total_usd').value));
+      const saldo = toNum($('f_saldo_pendiente_usd').value);
+      $('calcSaldo').textContent = fmtMoney(saldo);
+      $('calcSaldo').className = 'font-display font-bold text-2xl ' + (saldo > 0 ? 'text-rose-400' : 'text-emerald-400');
+    }
+
+    // ---------- CRUD ----------
+    async function saveClient(e) {
+      e.preventDefault();
+      const originalId = $('f_original_id').value.trim();
+      const id = $('f_id').value.trim();
+      if (!id) { showToast('El ID del cliente es obligatorio.', true); return; }
+      if (!/^[A-Za-z0-9\-]+$/.test(id)) { showToast('El ID debe usar letras, números o guiones (ej. CZ-006).', true); return; }
+
+      // unique check
+      const duplicate = clientes.find(c => c.id.toLowerCase() === id.toLowerCase() && c.id.toLowerCase() !== originalId.toLowerCase());
+      if (duplicate) { showToast('Ya existe un cliente con ese ID.', true); return; }
+
+      const total = toNum($('f_precio_total_usd').value);
+      const pagado = toNum($('f_monto_pagado_usd').value);
+      const saldo = Math.max(0, Math.round((total - pagado) * 100) / 100);
+
+      const record = normalizeClient({
+        id,
+        negocio: $('f_negocio').value.trim(),
+        rubro: $('f_rubro').value.trim(),
+        cliente_contacto: $('f_cliente_contacto').value.trim(),
+        whatsapp: $('f_whatsapp').value.replace(/\D/g, ''),
+        id_plan: $('f_id_plan').value,
+        cant_productos: toNum($('f_cant_productos').value),
+        extras_ids: getSelectedExtrasIds().join(','),
+        precio_total_usd: total,
+        monto_pagado_usd: pagado,
+        saldo_pendiente_usd: saldo,
+        estado_pago: $('f_estado_pago').value,
+        estado_proyecto: $('f_estado_proyecto').value,
+        url_catalogo: $('f_url_catalogo').value.trim(),
+        url_sheet_cliente: $('f_url_sheet_cliente').value.trim(),
+        fecha_inicio: $('f_fecha_inicio').value,
+        fecha_entrega: $('f_fecha_entrega').value,
+        notas: $('f_notas').value.trim()
+      });
+
+      if (originalId) {
+        const idx = clientes.findIndex(c => c.id === originalId);
+        if (idx >= 0) clientes[idx] = record;
+        else clientes.push(record);
+      } else {
+        clientes.push(record);
+      }
+
+      persistLocalCache();
+      renderAll();
+      closeClientModal();
+      showToast(originalId ? 'Cliente actualizado.' : 'Cliente creado.');
+
+      // Optional POST to Apps Script
+      await postToAppsScript(record, originalId ? 'update' : 'create');
+    }
+
+    function deleteCurrentClient() {
+      const originalId = $('f_original_id').value.trim();
+      if (!originalId) return;
+      const c = clientes.find(x => x.id === originalId);
+      const name = c ? c.negocio : originalId;
+      if (!confirm(`¿Eliminar el cliente "${name}" (${originalId})? Esta acción lo quita del panel local.`)) return;
+      clientes = clientes.filter(x => x.id !== originalId);
+      persistLocalCache();
+      renderAll();
+      closeClientModal();
+      showToast('Cliente eliminado.');
+      // Optional POST
+      postToAppsScript({ id: originalId }, 'delete');
+    }
+
+    async function postToAppsScript(record, action) {
+      const { appsScriptUrl } = getConfig();
+      if (!appsScriptUrl) return;
+      try {
+        // El doPost de Apps Script espera:
+        //   upsert -> { action: 'upsert', data: record }
+        //   delete -> { action: 'delete', id: record.id }
+        const payload = action === 'delete'
+          ? { action: 'delete', id: record.id }
+          : { action: 'upsert', data: record };
+
+        await fetch(appsScriptUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        console.info('POST enviado a Apps Script:', payload.action, record.id);
+      } catch (err) {
+        console.warn('No se pudo enviar a Apps Script:', err);
+        showToast('Guardado local OK, pero no se pudo sincronizar con Apps Script.', true);
+      }
+    }
+
+    // ---------- COPIAR ENCABEZADOS ----------
+    async function copyCSVHeaders() {
+      const text = CSV_HEADERS.join(',');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Encabezados CSV copiados al portapapeles.');
+      } catch (err) {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Encabezados CSV copiados al portapapeles.');
+        } catch (e) {
+          prompt('Copia los encabezados manualmente:', text);
+        }
+        ta.remove();
+      }
+    }
+
+    // ---------- TOAST ----------
+    let toastTimer = null;
+    function showToast(message, isError = false) {
+      const t = $('toast');
+      t.textContent = message;
+      t.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-3 rounded-lg text-sm shadow-2xl max-w-[92vw] text-center border ' +
+        (isError
+          ? 'bg-[#2a1a1a] border-rose-500/40 text-rose-100'
+          : 'bg-[#1a2a1f] border-emerald-500/40 text-emerald-100');
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    // ---------- INIT ----------
+    async function init() {
+      // Bind filters
+      bindFilterPills();
+      $('searchInput').addEventListener('input', (e) => {
+        filters.search = e.target.value;
+        renderClients();
+      });
+
+      // File import
+      $('csvFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        handleFileImport(file);
+      });
+
+      // Close modals on backdrop click
+      ['sourceModal','clientModal','planesModal'].forEach(id => {
+        $(id).addEventListener('click', (e) => {
+          if (e.target === $(id)) closeModal(id);
+        });
+      });
+
+      // Escape to close
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          ['clientModal','planesModal','sourceModal'].forEach(id => {
+            if (!$(id).classList.contains('hidden')) closeModal(id);
+          });
+        }
+      });
+
+      // Render reference tables now
+      renderPlanesModal();
+
+      // Load data
+      const { sheetUrl } = getConfig();
+      const cached = loadLocalCache();
+
+      if (sheetUrl) {
+        // Mostrar caché solo como placeholder temporal; la respuesta del Sheet manda.
+        if (cached && cached.length) {
+          clientes = cached;
+          dataSource = 'csv';
+          setStatus('live');
+          lastLoadTime = new Date();
+          renderAll();
+        } else {
+          // Sin caché: no asumir datos demo mientras llega la hoja real (puede estar vacía).
+          clientes = [];
+        }
+        const result = await loadFromSheetUrl(sheetUrl);
+        if (!result || !result.ok) {
+          // Fallback a demo únicamente si la hoja NO responde (error de red/HTTP).
+          if (!clientes.length) {
+            clientes = DEMO_CLIENTES.map(normalizeClient);
+            dataSource = 'demo';
+            setStatus('demo');
+            renderAll();
+          }
+        }
+        // Si respondió ok con 0 filas, clientes ya quedó en [] (hoja real vacía).
+      } else {
+        if (cached && cached.length) {
+          // User had local edits in demo mode
+          clientes = cached;
+          dataSource = 'demo';
+          setStatus('demo');
+          lastLoadTime = new Date();
+          renderAll();
+        } else {
+          loadDemoData();
+        }
+      }
+    }
+
+    // Boot
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+
+  <!--
+    CZ Studio — Panel Interno
+    Encabezados exactos para pegar en la Fila 1 de Google Sheets (modelo: clientes):
+    id,negocio,rubro,cliente_contacto,whatsapp,id_plan,cant_productos,extras_ids,precio_total_usd,monto_pagado_usd,saldo_pendiente_usd,estado_pago,estado_proyecto,url_catalogo,url_sheet_cliente,fecha_inicio,fecha_entrega,notas
+  -->
+</body>
+</html>
